@@ -42,8 +42,12 @@
   --cal-sat-bg:#f2f5f7;
   --cal-sun-bg:#f9f2f1;
   --cal-sat-fg:#3d6b93;
+  --cal-sun-fg:#b23a32;
+  /* 日付入力のカレンダーやスクロールバーなど、ブラウザ標準UIの明暗もテーマに合わせる */
+  color-scheme:light;
 }
 :root[data-theme="dark"]{
+  color-scheme:dark;
   --paper:#14181c;
   --card:#1b2026;
   --ink:#e8e6df;
@@ -74,9 +78,10 @@
   --next-btn-fg:#14181c;
   --next-btn-off:#4d5a66;
   --shadow:rgba(0,0,0,.34);
-  --cal-sat-bg:#1a2229;
-  --cal-sun-bg:#251d1e;
-  --cal-sat-fg:#7fa8cc;
+  --cal-sat-bg:#16242e;
+  --cal-sun-bg:#2a1e1d;
+  --cal-sat-fg:#5cc8ee;
+  --cal-sun-fg:#ff8a72;
 }
 *{box-sizing:border-box}
 html,body{background:var(--paper)}
@@ -95,10 +100,12 @@ header{border-bottom:2px solid var(--ink);padding-bottom:13px;margin-bottom:0;
 h1{font-size:30px;font-weight:700;letter-spacing:.06em;margin:0;line-height:1.25}
 .hright{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
 .themes{display:flex;border:1px solid var(--rule);border-radius:2px;overflow:hidden}
-.themes button{border:0;border-radius:0;padding:4px 10px;font-size:11px;letter-spacing:.06em;
+.themes button{display:inline-flex;align-items:center;justify-content:center;
+  border:0;border-radius:0;padding:6px 9px;font-size:11px;letter-spacing:.06em;
   background:var(--card);color:var(--ink-soft)}
 .themes button + button{border-left:1px solid var(--rule)}
 .themes button.on{background:var(--ink);color:var(--paper)}
+.themes button .icon{display:block}
 
 button{font-family:var(--sans);font-size:12.5px;letter-spacing:.04em;
   border:1px solid var(--ink);background:var(--card);color:var(--ink);
@@ -315,16 +322,26 @@ td.clr{width:34px;text-align:center}
   border-radius:2px;letter-spacing:0}
 .sb + .sb{margin-left:4px}
 .sb:hover{background:var(--tint);color:var(--ink);border-color:var(--ink-soft)}
-td.pto .sb.on{background:var(--pto-on);border-color:var(--pto-on);color:#fff}
-td.pto .sb.on:hover{background:var(--pto-on);color:#fff}
-td.sh .sb.on.d{background:var(--stby-d);border-color:var(--stby-d);color:#fff}
-td.sh .sb.on.d:hover{background:var(--stby-d);color:#fff}
-td.sh .sb.on.n{background:var(--sat-fg);border-color:var(--sat-fg);color:#fff}
-td.sh .sb.on.n:hover{background:var(--sat-fg);color:#fff}
+/* 選択中は「済」ボタンと同じガラス調（枠と文字に色、下地は薄い色ガラス）。
+   2つ目のbackgroundはcolor-mix未対応環境では無視され、1つ目の指定に落ちる。 */
+td.pto .sb.on{background:var(--card);
+  background:color-mix(in srgb,var(--pto-on) 14%,var(--card));
+  border-color:var(--pto-on);color:var(--pto-on)}
+td.pto .sb.on:hover{background:var(--pto-on);border-color:var(--pto-on);color:#fff}
+td.sh .sb.on.d{background:var(--card);
+  background:color-mix(in srgb,var(--stby-d) 14%,var(--card));
+  border-color:var(--stby-d);color:var(--stby-d)}
+td.sh .sb.on.d:hover{background:var(--stby-d);border-color:var(--stby-d);color:#fff}
+td.sh .sb.on.n{background:var(--card);
+  background:color-mix(in srgb,var(--sat-fg) 14%,var(--card));
+  border-color:var(--sat-fg);color:var(--sat-fg)}
+td.sh .sb.on.n:hover{background:var(--sat-fg);border-color:var(--sat-fg);color:#fff}
 
 .mini{position:relative;border:1px solid var(--rule);background:var(--card);
   color:var(--ink-soft);font-size:11px;letter-spacing:.06em;padding:3px 9px}
 .mini:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+td.act button.mini{display:inline-flex;align-items:center;justify-content:center}
+td.act button.mini .icon{display:block}
 .mini.is-done{border-color:var(--stamp);color:var(--stamp);font-weight:700}
 .mini.is-done:hover{background:var(--stamp);color:#fff;border-color:var(--stamp)}
 .hol-btn{font-size:11px;font-family:var(--sans);opacity:.45}
@@ -379,13 +396,31 @@ td.sh .sb.on.n:hover{background:var(--sat-fg);color:#fff}
 .dateField{position:relative;display:inline-block}
 .dateFieldText{display:inline-block;min-width:56px;text-align:center;
   border:1px solid var(--rule);border-radius:2px;background:var(--card);color:var(--ink);
-  font-family:var(--mono);font-size:12.5px;padding:5px 7px}
+  font-family:var(--mono);font-size:12.5px;padding:5px 7px;letter-spacing:0}
 .dateField:hover .dateFieldText{background:var(--tint);border-color:var(--ink-soft)}
-.dateField:focus-within .dateFieldText{outline:2px solid var(--ink);outline-offset:-2px;background:var(--focus)}
-.dateField input[type=date]{position:absolute;left:0;top:0;width:100%;height:100%;
-  margin:0;padding:0;border:0;opacity:0;cursor:pointer}
-.dateField input[type=date]::-webkit-calendar-picker-indicator{
-  position:absolute;left:0;top:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.dateField .dateFieldText:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;background:var(--focus)}
+/* 日付選択カレンダー(ブラウザ標準のものは配色を指定できないため自前で描画している)。
+   表の横スクロール領域に切られないよう、body直下に出して位置はJSで指定する。 */
+.datePop{position:fixed;z-index:60;
+  background:var(--card);border:1px solid var(--rule);border-radius:2px;
+  box-shadow:0 6px 18px var(--shadow);padding:8px}
+.datePop[hidden]{display:none}
+.datePop .dpHead{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);
+  text-align:center;padding:0 2px 6px}
+.datePop .dpGrid{display:grid;grid-template-columns:repeat(7,26px);gap:2px}
+.datePop .dpDow{font-size:10px;text-align:center;color:var(--ink-soft);padding-bottom:2px}
+.datePop .dpDow.sat{color:var(--cal-sat-fg)}
+.datePop .dpDow.sun{color:var(--cal-sun-fg)}
+.datePop .dpDay{border:1px solid transparent;border-radius:2px;background:transparent;
+  color:var(--ink);font-family:var(--mono);font-size:12px;padding:4px 0;cursor:pointer}
+.datePop .dpDay.sat{color:var(--cal-sat-fg)}
+.datePop .dpDay.sun{color:var(--cal-sun-fg)}
+.datePop .dpDay:hover{background:var(--tint);border-color:var(--ink-soft)}
+.datePop .dpDay.today{border-color:var(--rule)}
+.datePop .dpDay.sel{background:var(--card);
+  background:color-mix(in srgb,currentColor 16%,var(--card));
+  border-color:currentColor;font-weight:700}
+.datePop .dpPad{visibility:hidden}
 .addTable td.homeCell{white-space:nowrap;font-size:12.5px;color:var(--ink-soft)}
 .addTable td.homeCell .linklike{padding-left:0;margin-top:3px;display:inline-block}
 .addTable td.routeCell{min-width:260px;white-space:normal}
@@ -421,6 +456,11 @@ table.dataTable{width:100%;border-collapse:collapse;margin-top:6px}
 .dataTable td.num{text-align:right;font-family:var(--mono)}
 .dataTable td.route{font-family:var(--mono);font-size:12px}
 .dataTable td.act{white-space:nowrap;width:1%}
+/* 移動一覧の編集・複製・削除(アイコンのみ。名称はツールチップで補う) */
+.iconBtn{display:inline-flex;align-items:center;justify-content:center;padding:4px 6px;line-height:1}
+.iconBtn + .iconBtn{margin-left:2px}
+.iconBtn .icon{display:block}
+.dataTable td.act .iconBtn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .tripsListTable{table-layout:auto}
 .tripsListTable td{white-space:nowrap;transition:background-color .12s}
 .tripsListTable tr.rowHighlight td{background:var(--focus)}
@@ -453,7 +493,7 @@ table.dataTable{width:100%;border-collapse:collapse;margin-top:6px}
 table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
 .calTable th{padding:6px 4px;font-size:11px;font-weight:700;color:var(--ink-soft);
   text-align:center;border-bottom:1px solid var(--rule)}
-.calTable th.sun{color:var(--stamp)}
+.calTable th.sun{color:var(--cal-sun-fg)}
 .calTable th.sat{color:var(--cal-sat-fg)}
 .calTable td{position:relative;border:1px solid var(--rule-soft);padding:8px 8px 10px;vertical-align:top;
   height:78px;cursor:pointer}
@@ -466,7 +506,7 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
 .calTable td.sat{background:var(--cal-sat-bg)}
 .calTable td.today{box-shadow:inset 0 0 0 2px var(--stamp)}
 .calTable .dnum{font-family:var(--mono);font-size:15px;color:var(--ink-soft)}
-.calTable td.sun .dnum{color:var(--stamp)}
+.calTable td.sun .dnum{color:var(--cal-sun-fg)}
 .calTable td.sat .dnum{color:var(--cal-sat-fg)}
 .calTable .damt{font-family:var(--mono);font-size:14px;font-weight:700;margin-top:6px;
   color:var(--ink)}
@@ -492,6 +532,8 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
 
 #printArea{display:none}
 @media print{
+  /* PDFは常に白地なので、ダークテーマ中でも標準UIの明暗はlightに戻す */
+  :root{color-scheme:light}
   .wrap,#toast{display:none !important}
   #printArea{display:block !important}
   .sheet{width:190mm;margin:0 auto;padding:8mm 6mm;font-family:Arial,"Yu Gothic","Meiryo",sans-serif;
@@ -536,13 +578,13 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
       <button class="quiet" id="nextM" title="次の月">▶</button>
     </div>
     <div class="themes" id="themes">
-      <button data-t="auto">自動</button>
-      <button data-t="light">明</button>
-      <button data-t="dark">暗</button>
+      <button data-t="auto" title="自動"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"></rect><line x1="8" x2="16" y1="21" y2="21"></line><line x1="12" x2="12" y1="17" y2="21"></line></svg></button>
+      <button data-t="light" title="明"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button>
+      <button data-t="dark" title="暗"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg></button>
     </div>
     <div class="themes" id="layoutSwitch">
-      <button data-l="col" title="勤怠と交通費を縦に並べる">縦</button>
-      <button data-l="row" title="勤怠と交通費を横に並べる">横</button>
+      <button data-l="col" title="勤怠と交通費を縦に並べる"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 12h18"></path></svg></button>
+      <button data-l="row" title="勤怠と交通費を横に並べる"><svg class="icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M12 3v18"></path></svg></button>
     </div>
   </div>
 </header>
@@ -727,8 +769,10 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     <tbody><tr>
       <td class="dateCell">
         <span class="dateField">
-          <span class="dateFieldText" id="te-tripDateText"></span>
-          <input type="date" id="te-tripDate" title="日付（クリックでカレンダーが開きます）">
+          <button type="button" class="dateFieldText" id="te-tripDateBtn"
+                  aria-haspopup="dialog" aria-expanded="false" title="日付（クリックでカレンダーが開きます）"></button>
+          <input type="hidden" id="te-tripDate">
+          <div class="datePop" id="te-tripDatePop" hidden></div>
         </span>
         <div><span class="tag" id="te-tripDateDow"></span></div>
       </td>
@@ -778,7 +822,7 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
   <div class="tripsScroll hscroll" id="te-tripsScrollWrap">
   <table class="dataTable tripsListTable">
     <thead><tr>
-      <th>日付</th><th>顧客名</th><th>経路</th><th class="num">種別</th><th class="num">金額</th><th></th>
+      <th>日付</th><th>顧客名</th><th>経路</th><th class="num">金額</th><th></th>
     </tr></thead>
     <tbody id="te-tripsBody"></tbody>
   </table>
@@ -827,7 +871,7 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     <ul>
       <li>月を表示しただけでは保存されません。時刻や有給などを実際に操作した月だけが保存対象になります。</li>
       <li>見出し右上の丸いボタンを押すと、<b>「自動保存」「開く」「保存」</b>の操作がまとめて出てきます。ボタンの丸印は<b>緑＝自動保存で連携中、赤＝未接続</b>を表します。未保存の変更があるときはボタンに「未保存」の文字が出るので、開かなくても状態が分かります（この保存UIは交通費精算の見出し右上も同じ仕組みです）。</li>
-      <li><b>「自動保存」</b>を一度押して置き場所を決めると、以降は入力するたびにそのJSONファイルが更新されます。ブラウザのデータを削除しても消えません。次に開いたときは同じファイルに再接続します（初回だけ許可を求められます）。</li>
+      <li><b>「自動保存」</b>を一度押して置き場所を決めると、以降は入力するたびにそのJSONファイルが更新されます。ブラウザのデータを削除しても消えません。次に開いたときは同じファイルに再接続し、ファイルとブラウザ内の控えのうち新しく変えたほうを残します。両方が変わっていたときは確認が出ます。</li>
       <li>この方式が使えない環境では、その旨が表示されます。その場合は<b>「保存」</b>を押してファイルを書き出してください。ブラウザ内の控えは補助として使いますが、頼り切らない作りにしています。</li>
       <li><b>「開く」</b>で過去のJSONを読み込めます。以降はそのファイルが自動保存先になります。</li>
       <li>ファイルには形式の版番号が入っています。将来このツールを作り変えても、古いJSONは読み込めます。逆に、新しい形式のファイルを古い版で開こうとした場合は、黙って壊さずエラーになります。</li>
@@ -847,7 +891,7 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
       <li>往復の合計が<b>2,000円未満</b>なら1行にまとめ、経路は<b>⇔</b>で表記します（<b>ちょうど2,000円の場合も2行に分けます</b>）。</li>
       <li>往復の合計が<b>2,000円以上</b>の場合は、行き・帰りを<b>⇒</b>表記の2行に分けます（片道ごとの金額）。</li>
       <li>さらに片道そのものが<b>2,000円超</b>の場合は、経由地ごとに行を分割します。</li>
-      <li>1ヶ月の合計が<b>20,000円を超えた</b>場合は、どのファイルも20,000円を超えないように、必要な数だけPDFファイルに分けます（例：45,000円なら3ファイル）。</li>
+      <li>1ヶ月の合計が<b>17,000円を超えた</b>場合は、どのファイルも17,000円を超えないように、必要な最小の数のPDFファイルに分けます。日付順のまま、金額の偏りがなるべく小さくなる位置で区切ります（例：17,800円なら9,000円と8,800円など）。1件の移動は途中で分けないため、1件だけで17,000円を超える移動はそのまま1ファイルになります。</li>
       <li>曜日は画面（移動一覧・カレンダー）にのみ表示され、PDFには出力されません。</li>
       <li>始発駅は「個人設定」の値が既定ですが、移動ごとに「変更」リンクからその移動だけ別の始発駅を指定できます。</li>
       <li>顧客名欄には、過去に同じ名前で登録した経路の候補が「過去の経路」ボタンとして表示されます（同じ経路は重複させず、直近使用順に最大4件）。ボタンを押すとその経路・運賃・往復/片道・始発駅の設定をまとめて呼び出せます。</li>
@@ -861,12 +905,81 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
 <div id="printArea"></div>
 
 <script>
+/* ---------- 保存ファイルとブラウザ内の控えの突き合わせ(勤怠・交通費で共用) ----------
+   前回ファイルと一致したときの内容(基準)を覚えておき、どちらが変わったかを月ごとに判定する。
+   片方だけ変わっていれば変わったほうを使い、両方変わっていれば本人に確認する。 */
+window.WDSync=(function(){
+  var KEY='work-diary-sync:';
+  function stable(v){
+    if(Array.isArray(v)) return '['+v.map(stable).join(',')+']';
+    if(v && typeof v==='object') return '{'+Object.keys(v).sort().map(function(k){
+      return JSON.stringify(k)+':'+stable(v[k]); }).join(',')+'}';
+    return JSON.stringify(v===undefined?null:v);
+  }
+  /* a: {id, canonMonth(m)→内容がなければ'', canonSettings(s), defaults} */
+  function canon(a, data){
+    var out={months:{}, settings:data.settings?a.canonSettings(data.settings):''};
+    Object.keys(data.months||{}).forEach(function(k){
+      var c=a.canonMonth(data.months[k]); if(c) out.months[k]=c;
+    });
+    return out;
+  }
+  function loadBase(a){
+    try{ return JSON.parse(localStorage.getItem(KEY+a.id))||null; }catch(e){ return null; }
+  }
+  function saveBase(a, data){
+    try{ localStorage.setItem(KEY+a.id, JSON.stringify(canon(a,data))); }
+    catch(e){ try{ localStorage.removeItem(KEY+a.id); }catch(e2){} }
+  }
+  /* take: ファイル側を使う月 / push: ファイルへ書く必要があるか / conflict: 両方に違う内容がある */
+  function plan(a, local, file){
+    var L=canon(a,local), F=canon(a,file), B=loadBase(a), keys={};
+    var r={take:[], push:false, conflict:[], settings:'same'};
+    Object.keys(L.months).concat(Object.keys(F.months)).forEach(function(k){ keys[k]=1; });
+    Object.keys(keys).sort().forEach(function(k){
+      var l=L.months[k]||'', f=F.months[k]||'', b=B?(B.months[k]||''):null;
+      if(l===f) return;
+      if(!f){ r.push=true; return; }
+      if(!l){ if(b && f===b) r.push=true; else r.take.push(k); return; }
+      if(b!==null && l===b) r.take.push(k);
+      else if(b!==null && f===b) r.push=true;
+      else r.conflict.push(k);
+    });
+    if(!F.settings){ r.settings='local'; r.push=true; }
+    else if(L.settings!==F.settings){
+      var bs=B?B.settings:a.defaults;
+      if(L.settings===bs) r.settings='file';
+      else if(F.settings===bs){ r.settings='local'; r.push=true; }
+      else r.settings='conflict';
+    }
+    return r;
+  }
+  function names(r){
+    var n=r.conflict.map(function(k){ return k.replace('-','年')+'月'; });
+    if(r.settings==='conflict') n.push('設定');
+    return n.join('、');
+  }
+  /* 「開く」でファイル側に置き換えると消える、この画面だけの変更 */
+  function localOnlyChanges(a, local, file){
+    var L=canon(a,local), F=canon(a,file), B=loadBase(a), n=[];
+    Object.keys(L.months).sort().forEach(function(k){
+      var l=L.months[k], f=F.months[k];
+      if(f && l!==f && !(B && B.months[k]===l)) n.push(k.replace('-','年')+'月');
+    });
+    if(F.settings && L.settings!==F.settings && L.settings!==(B?B.settings:a.defaults) && L.settings!==a.defaults) n.push('設定');
+    return n.join('、');
+  }
+  return {stable:stable, localOnlyChanges:localOnlyChanges, saveBase:saveBase, plan:plan, names:names};
+})();
+</script>
+<script>
 (function(){
 
   var DOW='日月火水木金土';
   var PREFIX='timesheet:';
   var SETKEY=PREFIX+'settings';
   var SHIFTS={ D:['09:00','18:00'], N:['18:00','09:00'] };
+  var COPY_ICON='<svg class="icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>';
 
   /* ---------- storage ---------- */
   var LS=(function(){
@@ -1188,11 +1301,12 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     if(!fileHandle) return Promise.resolve(false);
     if(writing){ pendingWrite=true; return Promise.resolve(false); }
     writing=true;
-    var text=JSON.stringify(allData(),null,2);
+    var data=allData(), text=JSON.stringify(data,null,2);
     return fileHandle.createWritable().then(function(w){
       return w.write(text).then(function(){ return w.close(); });
     }).then(function(){
       writing=false;
+      WDSync.saveBase(SYNC, JSON.parse(text));
       markClean();
       showFileState('自動保存中：'+fileName, true);
       if(pendingWrite){ pendingWrite=false; scheduleFileWrite(); }
@@ -1215,9 +1329,16 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     return writeFile();
   }
 
+  var warnedNew=false;
+  function hasLocalData(){ var m=allData().months; for(var k in m) if(SYNC.canonMonth(m[k])) return true; return false; }
   function connectFile(){
     if(!FSA){
       toast('この環境ではファイル自動保存が使えません。「保存」で書き出してください');
+      return;
+    }
+    if(!hasLocalData() && !warnedNew){
+      warnedNew=true;
+      window.alert('「自動保存」は新しいファイルを作るボタンです。\n\nすでに使っているJSONがあるときは、「開く」から選んでください。ここで同じファイルを選ぶと、中身が空の内容で上書きされます。\n\n新しく作るときは、もう一度「自動保存」を押してください。');
       return;
     }
     window.showSaveFilePicker({
@@ -1236,57 +1357,108 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     });
   }
 
+  /* ファイルの中身を読む。壊れている・別のツールのファイルなら接続しない(ファイルには触らない) */
+  function readHandle(h){
+    return h.getFile().then(function(f){ return f.text(); }).then(function(txt){
+      if(!txt.trim()) return {text:txt, data:null};
+      var o;
+      try{ o=JSON.parse(txt); }catch(e){ throw new Error('ファイルの中身が壊れています'); }
+      return {text:txt, data:checkFile(o)};
+    });
+  }
+  function linkFile(h){
+    fileHandle=h; fileName=h.name; pendingHandle=null; heldHandle=null;
+    showFileState('自動保存中：'+fileName, true);
+    markClean();
+  }
+  function flushLocal(){
+    if(saveTimer){ clearTimeout(saveTimer); saveTimer=null; }
+    saveNowLocal();
+  }
+  /* ファイル側の内容を画面とブラウザ内の控えへ取り込む(指定した月と設定だけ) */
+  function takeFromFile(data, months, withSettings){
+    if(!months.length && !withSettings) return;
+    var part={app:APP, version:data.version, months:{}};
+    months.forEach(function(k){ part.months[k]=data.months[k]; });
+    if(withSettings) part.settings=data.settings;
+    importObj(part,true);
+    if(LS){ try{ LS.setItem(SETKEY, JSON.stringify(state.settings)); }catch(e){} }
+  }
+  /* 再接続。新しいほうを残し、両方変わっていれば確認する。接続したら true */
+  function syncAndLink(h){
+    return readHandle(h).then(function(r){
+      flushLocal();
+      if(!r.data){ linkFile(h); markDirty(); return true; }
+      var p=WDSync.plan(SYNC, allData(), r.data);
+      if(p.conflict.length || p.settings==='conflict'){
+        var ok=window.confirm(h.name+' の「'+WDSync.names(p)+'」は、この画面とファイルで内容が違います。\n\n'+
+          'OK：この画面の内容を残します（ファイルの内容はダウンロードに _backup.json として残します）\n'+
+          'キャンセル：接続せず、どちらもそのまま残します（ファイルの内容を使うときは「開く」、もう一度確かめるときは「自動保存」を押してください）');
+        if(!ok){
+          pendingHandle=null; heldHandle=h;   /* メニューの「開く」を押せるよう、再接続待ちにはしない */
+          showFileState('接続していません（内容が違います）');
+          return false;
+        }
+        if(!download(h.name.replace(/\.json$/i,'')+'_backup.json', r.text))
+          throw new Error('上書き前の内容を書き出せませんでした');
+        p.push=true;
+      }
+      takeFromFile(r.data, p.take, p.settings==='file');
+      WDSync.saveBase(SYNC, r.data);
+      linkFile(h);
+      if(p.push) markDirty();
+      return true;
+    });
+  }
+  function syncFailed(err){
+    pendingHandle=null;
+    showFileState('ファイルを読めませんでした');
+    toast('接続できませんでした：'+(err && err.message||''));
+  }
   function openViaFSA(){
     return window.showOpenFilePicker({
       multiple:false,
       types:[{description:'Time Sheet データ',accept:{'application/json':['.json']}}]
     }).then(function(hs){
       var h=hs[0];
-      return h.getFile().then(function(f){ return f.text(); }).then(function(txt){
-        importObj(JSON.parse(txt));
-        fileHandle=h; fileName=h.name;
-        idbSet('handle',h).catch(function(){});
-        showFileState('自動保存中：'+fileName, true);
-        markClean();
-        saveNowLocal();
+      return readHandle(h).then(function(r){
+        if(!r.data) throw new Error('ファイルが空です');
+        flushLocal();
+        /* この画面にしかない変更が消えるときだけ、先に確かめる */
+        var p=WDSync.plan(SYNC, allData(), r.data);
+        var lost=WDSync.localOnlyChanges(SYNC, allData(), r.data);
+        if(lost && !window.confirm('この画面の「'+lost+'」を、ファイルの内容に置き換えます。よろしいですか？'))
+          throw Object.assign(new Error('中止しました'),{name:'AbortError'});
+        return h.requestPermission({mode:'readwrite'}).then(function(q){
+          if(q!=='granted') throw new Error('書き込みが許可されませんでした');
+          takeFromFile(r.data, Object.keys(r.data.months).filter(function(k){ return SYNC.canonMonth(r.data.months[k]); }), !!r.data.settings);
+          WDSync.saveBase(SYNC, r.data);
+          idbSet('handle',h).catch(function(){});
+          linkFile(h);
+          if(p.push) markDirty();
+        });
       });
     });
   }
 
+  var pendingHandle=null, heldHandle=null;
   function restoreHandle(){
-    if(!FSA) { showFileState('この環境では自動保存は使えません'); return; }
+    if(!FSA){ showFileState('この環境では自動保存は使えません'); return; }
     idbGet('handle').then(function(h){
-      if(!h) { showFileState('未接続'); return; }
-      fileHandle=null;
-      h.queryPermission({mode:'readwrite'}).then(function(p){
-        if(p==='granted'){
-          fileHandle=h; fileName=h.name;
-          showFileState('自動保存中：'+fileName, true);
-          h.getFile().then(function(f){ return f.text(); }).then(function(txt){
-            if(txt && txt.trim()){ try{ importObj(JSON.parse(txt),true); markClean(); }catch(e){} }
-          }).catch(function(){});
-        } else {
-          showFileState('前回のファイルに再接続が必要です');
-          pendingHandle=h;
-        }
-      }).catch(function(){ showFileState('未接続'); });
+      if(!h){ showFileState('未接続'); return; }
+      return h.queryPermission({mode:'readwrite'}).then(function(p){
+        if(p==='granted') return syncAndLink(h).catch(syncFailed);
+        showFileState('前回のファイルに再接続が必要です');
+        pendingHandle=h;
+      });
     }).catch(function(){ showFileState('未接続'); });
   }
-  var pendingHandle=null;
   function reconnect(){
     if(!pendingHandle) return false;
     var h=pendingHandle;
     h.requestPermission({mode:'readwrite'}).then(function(p){
       if(p!=='granted'){ toast('接続が許可されませんでした'); return; }
-      pendingHandle=null;
-      fileHandle=h; fileName=h.name;
-      showFileState('自動保存中：'+fileName, true);
-      return h.getFile().then(function(f){ return f.text(); }).then(function(txt){
-        if(txt && txt.trim()) importObj(JSON.parse(txt),true);
-        markClean();
-        saveNowLocal();
-        toast('再接続しました');
-      });
+      return syncAndLink(h).then(function(ok){ if(ok) toast('再接続しました'); }).catch(syncFailed);
     }).catch(function(){ toast('再接続できませんでした'); });
     return true;
   }
@@ -1470,7 +1642,7 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
         var b2=document.createElement('button');
         b2.className='mini'+(doneAll?' is-done':'');
         if(hasWork(o)||hasStby(o)){
-          b2.textContent = doneAll ? '済' : '📋';
+          if(doneAll){ b2.textContent='済'; } else { b2.innerHTML=COPY_ICON; }
           b2.title = doneAll ? 'コピー済み（もう一度コピーする）' : 'この日の内容をコピー';
           b2.addEventListener('click',function(){
             var st=stepFor(d);
@@ -1792,6 +1964,29 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     out.settings=state.settings;
     return out;
   }
+  function checkFile(obj){
+    if(!obj || typeof obj!=='object') throw new Error('形式が違います');
+    if(obj.app && obj.app!==APP) throw new Error('別のアプリのファイルのようです');
+    if(typeof obj.version==='number' && obj.version>FORMAT)
+      throw new Error('このファイルは新しい形式（version '+obj.version+'）です。新しい版のツールで開いてください');
+    var o=Object.assign({},obj);
+    if(!o.months && o.month){ o.months={}; o.months[obj.month]=obj; }
+    if(!o.months || typeof o.months!=='object') throw new Error('形式が違います');
+    return o;
+  }
+  var SYNC={
+    id:'timesheet',
+    canonMonth:function(m){
+      var out={}, n=0;
+      for(var d in (m&&m.days)||{}){ var o=readDay(m.days[d]); if(hasAny(o)){ out[d]=o; n++; } }
+      return n?WDSync.stable(out):'';
+    },
+    canonSettings:function(s){
+      return WDSync.stable({defStart:s.defStart||'', defEnd:s.defEnd||'', daily:String(s.daily||''), brk:String(s.brk||''),
+        custom:Object.keys(s.custom||{}).sort(), leave:(s.leave&&s.leave.grants)||[], sick:(s.sick&&s.sick.grants)||[]});
+    }
+  };
+  SYNC.defaults=SYNC.canonSettings(state.settings);   /* loadSettings より前に評価される */
   function importObj(obj, quiet){
     if(!obj) throw new Error('形式が違います');
     if(obj.app && obj.app!==APP) throw new Error('別のアプリのファイルのようです');
@@ -1821,6 +2016,7 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
       if(obj.settings.daily) state.settings.daily=obj.settings.daily;
       if(obj.settings.brk) state.settings.brk=obj.settings.brk;
       if(obj.settings.custom && typeof obj.settings.custom==='object'){
+        state.settings.custom={};
         for(var ck in obj.settings.custom) state.settings.custom[ck]=1;
       }
       if(obj.settings.leave && Array.isArray(obj.settings.leave.grants)){
@@ -1887,6 +2083,7 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
   });
   document.getElementById('ts-connectFile').addEventListener('click',function(){
     if(pendingHandle){ reconnect(); return; }
+    if(heldHandle){ syncAndLink(heldHandle).catch(syncFailed); return; }
     connectFile();
   });
   document.getElementById('ts-openFile').addEventListener('click',function(){
@@ -1997,7 +2194,9 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     },
     getHolidayName: function(y,m,d){
       return holidayName(y,m,d);
-    }
+    },
+    hasPendingReconnect: function(){ return !!pendingHandle; },
+    reconnect: reconnect
   };
 })();
 </script>
@@ -2009,7 +2208,17 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
   var PREFIX='transport:';
   var SETKEY=PREFIX+'settings';
   var APP='transport-expense', FORMAT=1;
-  var ROUND_LIMIT=2000, MONTH_LIMIT=20000, MIN_ROWS=22;
+  var ROUND_LIMIT=2000, MONTH_LIMIT=17000, MIN_ROWS=22;
+
+  /* 移動一覧の操作ボタン用アイコン(Lucide: square-pen / copy / trash-2) */
+  function lucide(paths){
+    return '<svg class="icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" '+
+      'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '+
+      'stroke-linecap="round" stroke-linejoin="round">'+paths+'</svg>';
+  }
+  var ICON_EDIT=lucide('<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"></path>');
+  var ICON_COPY=lucide('<rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>');
+  var ICON_TRASH=lucide('<path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>');
 
   /* ---------- storage probe ---------- */
   var LS=(function(){
@@ -2352,8 +2561,7 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     document.getElementById('te-tripSubmit').textContent='この内容で追加';
     document.getElementById('te-tripCancelEdit').style.display='none';
     loadTripIntoForm(t);
-    var dateSel=document.getElementById('te-tripDate');
-    dateSel.focus();
+    document.getElementById('te-tripDateBtn').focus();
     toast('内容をコピーしました。日付を変えて追加してください');
   }
   function deleteTrip(id){
@@ -2369,21 +2577,98 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     var n=daysInMonth(state.y,state.m);
     var curDay=input.value ? parseInt(input.value.split('-')[2],10) : null;
     var day = curDay && curDay<=n ? curDay : 1;
-    input.min=dateInputValue(state.y,state.m,1);
-    input.max=dateInputValue(state.y,state.m,n);
     input.value=dateInputValue(state.y,state.m,day);
+    closeDatePop();
     updateDateDowTag();
   }
   function updateDateDowTag(){
     var input=document.getElementById('te-tripDate');
     var tag=document.getElementById('te-tripDateDow');
-    var text=document.getElementById('te-tripDateText');
+    var text=document.getElementById('te-tripDateBtn');
     if(!input.value){ tag.textContent=''; text.textContent='--/--'; return; }
     var p=input.value.split('-');
     var w=new Date(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10)).getDay();
     tag.textContent='（'+DOW[w]+'）';
     /* 年は画面上部の選択で決まるので、この欄では mm/dd だけを見せる */
     text.textContent=p[1]+'/'+p[2];
+  }
+
+  /* ---------- 日付選択カレンダー ----------
+     ブラウザ標準の日付ピッカーは配色を指定できないため自前で描画する。
+     年月は画面上部の選択で決まるので、この月の「日」を選ぶだけの作り。 */
+  function closeDatePop(){
+    var pop=document.getElementById('te-tripDatePop');
+    if(!pop || pop.hidden) return;
+    pop.hidden=true;
+    document.getElementById('te-tripDateBtn').setAttribute('aria-expanded','false');
+  }
+  function placeDatePop(){
+    var pop=document.getElementById('te-tripDatePop');
+    var r=document.getElementById('te-tripDateBtn').getBoundingClientRect();
+    var vw=document.documentElement.clientWidth, vh=document.documentElement.clientHeight;
+    var w=pop.offsetWidth, h=pop.offsetHeight;
+    var left=Math.min(r.left, vw-w-8); if(left<8) left=8;
+    var top=(r.bottom+5+h<=vh) ? r.bottom+5 : r.top-h-5;
+    if(top<8) top=8;
+    pop.style.left=left+'px';
+    pop.style.top=top+'px';
+  }
+  function openDatePop(){
+    var pop=document.getElementById('te-tripDatePop');
+    /* 表の横スクロール領域に切られるので、body直下へ移してから表示する */
+    if(pop.parentNode!==document.body) document.body.appendChild(pop);
+    renderDatePop();
+    pop.hidden=false;
+    placeDatePop();
+    document.getElementById('te-tripDateBtn').setAttribute('aria-expanded','true');
+  }
+  function renderDatePop(){
+    var pop=document.getElementById('te-tripDatePop');
+    var input=document.getElementById('te-tripDate');
+    var selDay=input.value ? parseInt(input.value.split('-')[2],10) : 0;
+    var n=daysInMonth(state.y,state.m);
+    var firstDow=new Date(state.y,state.m-1,1).getDay();
+    var now=new Date();
+    var isCurMonth = now.getFullYear()===state.y && (now.getMonth()+1)===state.m;
+    pop.innerHTML='';
+
+    var head=document.createElement('div');
+    head.className='dpHead';
+    head.textContent=state.y+' / '+pad(state.m);
+    pop.appendChild(head);
+
+    var grid=document.createElement('div');
+    grid.className='dpGrid';
+    for(var i=0;i<7;i++){
+      var dw=document.createElement('div');
+      dw.className='dpDow'+(i===0?' sun':(i===6?' sat':''));
+      dw.textContent=DOW[i];
+      grid.appendChild(dw);
+    }
+    for(var p=0;p<firstDow;p++){
+      var pd=document.createElement('div'); pd.className='dpPad';
+      grid.appendChild(pd);
+    }
+    for(var d=1;d<=n;d++){
+      (function(day){
+        var hol = window.TS && window.TS.getHolidayName ? window.TS.getHolidayName(state.y,state.m,day) : '';
+        var w=new Date(state.y,state.m-1,day).getDay();
+        var b=document.createElement('button');
+        b.type='button';
+        b.className='dpDay'+((w===0||hol)?' sun':(w===6?' sat':''))
+          +(day===selDay?' sel':'')+((isCurMonth&&day===now.getDate())?' today':'');
+        b.textContent=day;
+        if(hol) b.title=hol;
+        b.addEventListener('click',function(){
+          input.value=dateInputValue(state.y,state.m,day);
+          closeDatePop();
+          updateDateDowTag(); updatePreview();
+          document.getElementById('te-tripDateBtn').focus();
+        });
+        grid.appendChild(b);
+      })(d);
+    }
+    pop.appendChild(grid);
   }
   function buildTripRow(t, withActions){
     var rows=expandTrip(t);
@@ -2396,20 +2681,29 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     var tdD=document.createElement('td'); tdD.textContent=pad(state.m)+'/'+pad(t.date)+'（'+DOW[w]+'）'; tr.appendChild(tdD);
     var tdC=document.createElement('td'); tdC.textContent=t.customer; tr.appendChild(tdC);
     var tdR=document.createElement('td'); tdR.className='route'; tdR.textContent=pathStr; tr.appendChild(tdR);
-    var tdT=document.createElement('td'); tdT.className='num';
-    var b=document.createElement('span'); b.className='badge'+(rows.length>1?' split':'');
-    b.textContent=(t.tripType==='round'?'往復':'片道')+'／'+rows.length+'行';
-    tdT.appendChild(b); tr.appendChild(tdT);
+    /* 種別バッジは追加前の確認に役立つのでプレビューだけに出す。
+       一覧では列ごと省いている（PDFの割付は expandTrip 側で決まるので影響しない）。 */
+    if(!withActions){
+      var tdT=document.createElement('td'); tdT.className='num';
+      var b=document.createElement('span'); b.className='badge'+(rows.length>1?' split':'');
+      b.textContent=(t.tripType==='round'?'往復':'片道')+'／'+rows.length+'行';
+      tdT.appendChild(b); tr.appendChild(tdT);
+    }
     var tdA=document.createElement('td'); tdA.className='num'; tdA.textContent=yen(total); tr.appendChild(tdA);
     if(withActions){
       var tdAct=document.createElement('td'); tdAct.className='act';
-      var eb=document.createElement('button'); eb.className='quiet'; eb.textContent='編集'; eb.style.padding='3px 9px'; eb.style.fontSize='11px';
-      eb.addEventListener('click',function(){ editTrip(t.id); });
-      var cb=document.createElement('button'); cb.className='quiet'; cb.textContent='複製'; cb.style.padding='3px 9px'; cb.style.fontSize='11px'; cb.style.marginLeft='4px';
-      cb.addEventListener('click',function(){ duplicateTrip(t.id); });
-      var db=document.createElement('button'); db.className='quiet'; db.textContent='削除'; db.style.padding='3px 9px'; db.style.fontSize='11px'; db.style.marginLeft='4px';
-      db.addEventListener('click',function(){ if(confirm('この移動を削除しますか？')) deleteTrip(t.id); });
-      tdAct.appendChild(eb); tdAct.appendChild(cb); tdAct.appendChild(db);
+      [['編集',ICON_EDIT,function(){ editTrip(t.id); }],
+       ['複製',ICON_COPY,function(){ duplicateTrip(t.id); }],
+       ['削除',ICON_TRASH,function(){ if(confirm('この移動を削除しますか？')) deleteTrip(t.id); }]
+      ].forEach(function(a){
+        var btn=document.createElement('button');
+        btn.className='quiet iconBtn';
+        btn.innerHTML=a[1];
+        btn.title=a[0];
+        btn.setAttribute('aria-label',a[0]);
+        btn.addEventListener('click',a[2]);
+        tdAct.appendChild(btn);
+      });
       tr.appendChild(tdAct);
     }
     return tr;
@@ -2422,19 +2716,35 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
       body.appendChild(buildTripRow(t,true));
     });
   }
+  /* 日付順のまま、上限内で「ファイル数が最小 → 金額の偏りが最小」になる区切り方を選ぶ。
+     ファイル数が同じなら合計額の二乗和が小さいほど均等。1件だけで上限を超える移動は単独で1ファイルにする */
+  function splitGroups(groups){
+    if(!groups.length) return [{groups:[], total:0}];
+    var best=[{count:0, cost:0, from:0}]; // best[i]=先頭からi件までの最良の区切り方
+    for(var i=1;i<=groups.length;i++){
+      var sum=0; best[i]=null;
+      for(var j=i-1;j>=0;j--){
+        sum+=groups[j].total;
+        if(sum>MONTH_LIMIT && j<i-1) break;
+        var count=best[j].count+1, cost=best[j].cost+sum*sum;
+        if(!best[i] || count<best[i].count || (count===best[i].count && cost<best[i].cost))
+          best[i]={count:count, cost:cost, from:j};
+      }
+    }
+    var sheets=[];
+    for(var end=groups.length; end>0; end=best[end].from){
+      var part=groups.slice(best[end].from,end);
+      sheets.unshift({groups:part, total:part.reduce(function(a,g){return a+g.total;},0)});
+    }
+    return sheets;
+  }
   function buildSheets(){
     var trips=currentMonth().trips.slice().sort(function(a,b){return a.date-b.date;});
     var groups=trips.map(function(t){
       var rows=expandTrip(t).map(function(r){ return {date:t.date, customer:t.customer, route:r.route, amount:r.amount}; });
       return {rows:rows, total:rows.reduce(function(a,r){return a+r.amount;},0)};
     });
-    var sheets=[]; var cur={groups:[], total:0};
-    groups.forEach(function(g){
-      if(cur.groups.length && cur.total+g.total>MONTH_LIMIT){ sheets.push(cur); cur={groups:[],total:0}; }
-      cur.groups.push(g); cur.total+=g.total;
-    });
-    sheets.push(cur);
-    return sheets;
+    return splitGroups(groups);
   }
   function renderSummary(){
     var sheets=buildSheets();
@@ -2899,6 +3209,25 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     out.settings=state.settings;
     return out;
   }
+  function checkFile(obj){
+    if(!obj || typeof obj!=='object') throw new Error('形式が違います');
+    if(obj.app && obj.app!==APP) throw new Error('別のアプリのファイルのようです');
+    if(typeof obj.version==='number' && obj.version>FORMAT)
+      throw new Error('このファイルは新しい形式（version '+obj.version+'）です。新しい版のツールで開いてください');
+    var o=Object.assign({},obj);
+    if(!o.months && o.month){ o.months={}; o.months[obj.month]=obj; }
+    if(!o.months || typeof o.months!=='object') throw new Error('形式が違います');
+    return o;
+  }
+  var SYNC={
+    id:'transport',
+    canonMonth:function(m){ return m && m.trips && m.trips.length ? WDSync.stable(m.trips) : ''; },
+    canonSettings:function(s){
+      var p=s.profile||{};
+      return WDSync.stable({profile:{name:p.name||'', empId:p.empId||'', homeStation:p.homeStation||''}, presets:s.presets||[]});
+    }
+  };
+  SYNC.defaults=SYNC.canonSettings(state.settings);   /* loadSettings より前に評価される */
   function importObj(obj, quiet){
     if(!obj) throw new Error('形式が違います');
     if(obj.app && obj.app!==APP) throw new Error('別のアプリのファイルのようです');
@@ -2927,11 +3256,11 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     if(!fileHandle) return Promise.resolve(false);
     if(writing){ pendingWrite=true; return Promise.resolve(false); }
     writing=true;
-    var text=JSON.stringify(allData(),null,2);
+    var data=allData(), text=JSON.stringify(data,null,2);
     return fileHandle.createWritable().then(function(w){
       return w.write(text).then(function(){ return w.close(); });
     }).then(function(){
-      writing=false; markClean();
+      writing=false; WDSync.saveBase(SYNC, JSON.parse(text)); markClean();
       showFileState('自動保存中：'+fileName, true);
       if(pendingWrite){ pendingWrite=false; scheduleFileWrite(); }
       return true;
@@ -2950,8 +3279,15 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     if(fileTimer){ clearTimeout(fileTimer); fileTimer=null; }
     return writeFile();
   }
+  var warnedNew=false;
+  function hasLocalData(){ var m=allData().months; for(var k in m) if(SYNC.canonMonth(m[k])) return true; return false; }
   function connectFile(){
     if(!FSA){ toast('この環境ではファイル自動保存が使えません。「保存」で書き出してください'); return; }
+    if(!hasLocalData() && !warnedNew){
+      warnedNew=true;
+      window.alert('「自動保存」は新しいファイルを作るボタンです。\n\nすでに使っているJSONがあるときは、「開く」から選んでください。ここで同じファイルを選ぶと、中身が空の内容で上書きされます。\n\n新しく作るときは、もう一度「自動保存」を押してください。');
+      return;
+    }
     window.showSaveFilePicker({
       suggestedName:'transport-expense.json',
       types:[{description:'交通費データ',accept:{'application/json':['.json']}}]
@@ -2966,36 +3302,100 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
         toast('開始できませんでした：'+(err && err.message||''));
       });
   }
+  /* ファイルの中身を読む。壊れている・別のツールのファイルなら接続しない(ファイルには触らない) */
+  function readHandle(h){
+    return h.getFile().then(function(f){ return f.text(); }).then(function(txt){
+      if(!txt.trim()) return {text:txt, data:null};
+      var o;
+      try{ o=JSON.parse(txt); }catch(e){ throw new Error('ファイルの中身が壊れています'); }
+      return {text:txt, data:checkFile(o)};
+    });
+  }
+  function linkFile(h){
+    fileHandle=h; fileName=h.name; pendingHandle=null; heldHandle=null;
+    showFileState('自動保存中：'+fileName, true);
+    markClean();
+  }
+  function flushLocal(){
+    if(saveTimer){ clearTimeout(saveTimer); saveTimer=null; }
+    saveNowLocal();
+  }
+  /* ファイル側の内容を画面とブラウザ内の控えへ取り込む(指定した月と設定だけ) */
+  function takeFromFile(data, months, withSettings){
+    if(!months.length && !withSettings) return;
+    var part={app:APP, version:data.version, months:{}};
+    months.forEach(function(k){ part.months[k]=data.months[k]; });
+    if(withSettings) part.settings=data.settings;
+    importObj(part,true);
+    if(LS){ try{ LS.setItem(SETKEY, JSON.stringify(state.settings)); }catch(e){} }
+  }
+  /* 再接続。新しいほうを残し、両方変わっていれば確認する。接続したら true */
+  function syncAndLink(h){
+    return readHandle(h).then(function(r){
+      flushLocal();
+      if(!r.data){ linkFile(h); markDirty(); return true; }
+      var p=WDSync.plan(SYNC, allData(), r.data);
+      if(p.conflict.length || p.settings==='conflict'){
+        var ok=window.confirm(h.name+' の「'+WDSync.names(p)+'」は、この画面とファイルで内容が違います。\n\n'+
+          'OK：この画面の内容を残します（ファイルの内容はダウンロードに _backup.json として残します）\n'+
+          'キャンセル：接続せず、どちらもそのまま残します（ファイルの内容を使うときは「開く」、もう一度確かめるときは「自動保存」を押してください）');
+        if(!ok){
+          pendingHandle=null; heldHandle=h;   /* メニューの「開く」を押せるよう、再接続待ちにはしない */
+          showFileState('接続していません（内容が違います）');
+          return false;
+        }
+        if(!download(h.name.replace(/\.json$/i,'')+'_backup.json', r.text))
+          throw new Error('上書き前の内容を書き出せませんでした');
+        p.push=true;
+      }
+      takeFromFile(r.data, p.take, p.settings==='file');
+      WDSync.saveBase(SYNC, r.data);
+      linkFile(h);
+      if(p.push) markDirty();
+      return true;
+    });
+  }
+  function syncFailed(err){
+    pendingHandle=null;
+    showFileState('ファイルを読めませんでした');
+    toast('接続できませんでした：'+(err && err.message||''));
+  }
   function openViaFSA(){
     return window.showOpenFilePicker({
       multiple:false,
       types:[{description:'交通費データ',accept:{'application/json':['.json']}}]
     }).then(function(hs){
       var h=hs[0];
-      return h.getFile().then(function(f){ return f.text(); }).then(function(txt){
-        importObj(JSON.parse(txt));
-        fileHandle=h; fileName=h.name;
-        idbSet('handle',h).catch(function(){});
-        showFileState('自動保存中：'+fileName, true);
-        markClean();
+      return readHandle(h).then(function(r){
+        if(!r.data) throw new Error('ファイルが空です');
+        flushLocal();
+        /* この画面にしかない変更が消えるときだけ、先に確かめる */
+        var p=WDSync.plan(SYNC, allData(), r.data);
+        var lost=WDSync.localOnlyChanges(SYNC, allData(), r.data);
+        if(lost && !window.confirm('この画面の「'+lost+'」を、ファイルの内容に置き換えます。よろしいですか？'))
+          throw Object.assign(new Error('中止しました'),{name:'AbortError'});
+        return h.requestPermission({mode:'readwrite'}).then(function(q){
+          if(q!=='granted') throw new Error('書き込みが許可されませんでした');
+          takeFromFile(r.data, Object.keys(r.data.months).filter(function(k){ return SYNC.canonMonth(r.data.months[k]); }), !!r.data.settings);
+          WDSync.saveBase(SYNC, r.data);
+          idbSet('handle',h).catch(function(){});
+          linkFile(h);
+          if(p.push) markDirty();
+        });
       });
     });
   }
-  var pendingHandle=null;
+
+  var pendingHandle=null, heldHandle=null;
   function restoreHandle(){
     if(!FSA){ showFileState('この環境では自動保存は使えません'); return; }
     idbGet('handle').then(function(h){
       if(!h){ showFileState('未接続'); return; }
-      fileHandle=null;
-      h.queryPermission({mode:'readwrite'}).then(function(p){
-        if(p==='granted'){
-          fileHandle=h; fileName=h.name;
-          showFileState('自動保存中：'+fileName, true);
-          h.getFile().then(function(f){ return f.text(); }).then(function(txt){
-            if(txt && txt.trim()){ try{ importObj(JSON.parse(txt),true); markClean(); }catch(e){} }
-          }).catch(function(){});
-        } else { showFileState('前回のファイルに再接続が必要です'); pendingHandle=h; }
-      }).catch(function(){ showFileState('未接続'); });
+      return h.queryPermission({mode:'readwrite'}).then(function(p){
+        if(p==='granted') return syncAndLink(h).catch(syncFailed);
+        showFileState('前回のファイルに再接続が必要です');
+        pendingHandle=h;
+      });
     }).catch(function(){ showFileState('未接続'); });
   }
   function reconnect(){
@@ -3003,16 +3403,11 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     var h=pendingHandle;
     h.requestPermission({mode:'readwrite'}).then(function(p){
       if(p!=='granted'){ toast('接続が許可されませんでした'); return; }
-      pendingHandle=null; fileHandle=h; fileName=h.name;
-      showFileState('自動保存中：'+fileName, true);
-      return h.getFile().then(function(f){ return f.text(); }).then(function(txt){
-        if(txt && txt.trim()) importObj(JSON.parse(txt),true);
-        markClean(); saveNowLocal();
-        toast('再接続しました');
-      });
+      return syncAndLink(h).then(function(ok){ if(ok) toast('再接続しました'); }).catch(syncFailed);
     }).catch(function(){ toast('再接続できませんでした'); });
     return true;
   }
+
   function showSaveState(msg){
     var el=document.getElementById('te-saveState');
     /* 畳んだ状態でも未保存かどうかは分かるようにボタン側にも印を出す */
@@ -3106,7 +3501,21 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
     toast('プリセットを保存しました');
   });
 
-  document.getElementById('te-tripDate').addEventListener('change',function(){ updateDateDowTag(); updatePreview(); });
+  document.getElementById('te-tripDateBtn').addEventListener('click',function(e){
+    e.stopPropagation();
+    var pop=document.getElementById('te-tripDatePop');
+    if(pop.hidden) openDatePop(); else closeDatePop();
+  });
+  document.getElementById('te-tripDatePop').addEventListener('click',function(e){ e.stopPropagation(); });
+  document.addEventListener('click', closeDatePop);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeDatePop(); });
+  /* fixed配置なのでスクロールするとボタンからズレる。位置を取り直す。 */
+  window.addEventListener('scroll',function(){
+    if(!document.getElementById('te-tripDatePop').hidden) placeDatePop();
+  }, true);
+  window.addEventListener('resize',function(){
+    if(!document.getElementById('te-tripDatePop').hidden) placeDatePop();
+  });
   document.getElementById('te-presetSelect').addEventListener('change',function(){
     if(this.value) applyPreset(this.value);
   });
@@ -3124,6 +3533,7 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
   });
   document.getElementById('te-connectFile').addEventListener('click',function(){
     if(pendingHandle){ reconnect(); return; }
+    if(heldHandle){ syncAndLink(heldHandle).catch(syncFailed); return; }
     connectFile();
   });
   document.getElementById('te-openFile').addEventListener('click',function(){
@@ -3168,7 +3578,9 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
   restoreHandle();
   window.TE = {
     go: go,
-    refreshCalendar: function(){ if(state.y) renderCalendar(); }
+    refreshCalendar: function(){ if(state.y) renderCalendar(); },
+    hasPendingReconnect: function(){ return !!pendingHandle; },
+    reconnect: reconnect
   };
 })();
 </script>
@@ -3273,12 +3685,19 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
   function initFileMenu(prefix){
     var toggle = document.getElementById(prefix + '-fileToggle');
     var menu = document.getElementById(prefix + '-fileMenu');
+    var api = prefix === 'ts' ? window.TS : window.TE;
     function setOpen(open){
       menu.hidden = !open;
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
     toggle.addEventListener('click', function(e){
       e.stopPropagation();
+      /* 時間経過でファイル連携が切れているときは、メニューを開かず即座に
+         再接続（＝ブラウザの許可ダイアログ）を出す。クリック数を1回減らせる。 */
+      if(api && api.hasPendingReconnect && api.hasPendingReconnect()){
+        api.reconnect();
+        return;
+      }
       var willOpen = menu.hidden;
       closeAllFileMenus();
       setOpen(willOpen);
@@ -3306,6 +3725,34 @@ table.calTable{width:100%;border-collapse:collapse;table-layout:fixed}
   }
   var hscrollEls = document.querySelectorAll('.hscroll');
   for (var hi = 0; hi < hscrollEls.length; hi++) initHscrollShadow(hscrollEls[hi]);
+})();
+</script>
+<script>
+/* ---------- パソコンの中だけのアドレス(localhost)で開いたとき ----------
+   ツール本体をブラウザに控えておき、次からは起動用ファイルなしで開けるようにする。
+   HTMLファイルを直接開いた場合は何もしない。 */
+(function(){
+  if(location.protocol!=='http:' || location.hostname!=='localhost' || !('serviceWorker' in navigator)) return;
+  var setup=/[?&]update/.test(location.search);
+  if(setup) history.replaceState(null,'',location.pathname);   /* ブックマークに余分な文字を残さない */
+  function notice(msg){
+    var el=document.createElement('div');
+    el.id='setupNotice'; el.setAttribute('role','status');
+    el.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;padding:14px 18px;border-radius:6px;'+
+      'background:#16202b;color:#fff;font-size:14px;line-height:1.7;display:flex;gap:16px;align-items:center;justify-content:space-between';
+    var t=document.createElement('span'); t.textContent=msg;
+    var b=document.createElement('button'); b.className='mini'; b.textContent='閉じる';
+    b.addEventListener('click',function(){ el.remove(); });
+    el.appendChild(t); el.appendChild(b); document.body.appendChild(el);
+  }
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){});
+  navigator.serviceWorker.register('sw.js').then(function(){ return navigator.serviceWorker.ready; })
+    .then(function(){ return caches.match('/work-diary.html'); })
+    .then(function(hit){
+      if(!setup) return;
+      if(!hit) throw new Error('控えを確認できませんでした');
+      notice('準備ができました。このページをブックマーク（Ctrl+D）すると、次からはブックマークだけで開けます。起動用の黒い画面は閉じて大丈夫です。');
+    }).catch(function(e){ if(setup) notice('準備ができませんでした：'+(e && e.message||'')+'　起動用ファイルをもう一度実行してください。'); });
 })();
 </script>
 </body>
